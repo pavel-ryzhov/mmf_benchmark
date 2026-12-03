@@ -13,20 +13,20 @@ public:
 
         fd_ = ::open(path.c_str(), flags);
         if (fd_ == -1) {
-            throw std::runtime_error("POSIX: Ошибка системного вызова open()");
+            throw std::runtime_error("POSIX: Error in the system call open()");
         }
 
         struct stat sb;
         if (::fstat(fd_, &sb) == -1) {
             ::close(fd_);
-            throw std::runtime_error("POSIX: Ошибка fstat()");
+            throw std::runtime_error("POSIX: Error fstat()");
         }
         size_ = static_cast<uint64_t>(sb.st_size);
 
         data_ = ::mmap(nullptr, size_, prot, MAP_SHARED, fd_, 0);
         if (data_ == MAP_FAILED) {
             ::close(fd_);
-            throw std::runtime_error("POSIX: Ошибка mmap()");
+            throw std::runtime_error("POSIX: Error mmap()");
         }
     }
 

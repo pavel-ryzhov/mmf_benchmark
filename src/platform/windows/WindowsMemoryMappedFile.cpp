@@ -13,27 +13,27 @@ public:
         hFile_ = CreateFileW(path.c_str(), access, FILE_SHARE_READ, nullptr,
                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
         if (hFile_ == INVALID_HANDLE_VALUE) {
-            throw std::runtime_error("WinAPI: Ошибка CreateFileW: " + std::to_string(GetLastError()));
+            throw std::runtime_error("WinAPI: Error CreateFileW: " + std::to_string(GetLastError()));
         }
 
         LARGE_INTEGER li;
         if (!GetFileSizeEx(hFile_, &li)) {
             CloseHandle(hFile_);
-            throw std::runtime_error("WinAPI: Ошибка GetFileSizeEx");
+            throw std::runtime_error("WinAPI: Error GetFileSizeEx");
         }
         size_ = static_cast<uint64_t>(li.QuadPart);
 
         hMap_ = CreateFileMappingW(hFile_, nullptr, flProtect, 0, 0, nullptr);
         if (!hMap_) {
             CloseHandle(hFile_);
-            throw std::runtime_error("WinAPI: Ошибка CreateFileMappingW: " + std::to_string(GetLastError()));
+            throw std::runtime_error("WinAPI: Error CreateFileMappingW: " + std::to_string(GetLastError()));
         }
 
         data_ = MapViewOfFile(hMap_, mapAccess, 0, 0, 0);
         if (!data_) {
             CloseHandle(hMap_);
             CloseHandle(hFile_);
-            throw std::runtime_error("WinAPI: Ошибка MapViewOfFile: " + std::to_string(GetLastError()));
+            throw std::runtime_error("WinAPI: Error MapViewOfFile: " + std::to_string(GetLastError()));
         }
     }
 

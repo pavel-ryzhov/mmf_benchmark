@@ -9,7 +9,7 @@ void StandardIOProcessor::ProcessInPlace(const std::filesystem::path &filePath,
     HANDLE hFile = CreateFileW(filePath.c_str(), GENERIC_READ | GENERIC_WRITE,
                                      0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (hFile == INVALID_HANDLE_VALUE) {
-        throw std::runtime_error("WinAPI StandardIO: Ошибка открытия файла");
+        throw std::runtime_error("WinAPI StandardIO: File opening error");
     }
 
     std::vector<uint8_t> buffer(bufferSize);

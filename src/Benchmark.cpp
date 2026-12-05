@@ -1,29 +1,9 @@
 #include "Benchmark.h"
 #include <iostream>
 #include <fstream>
-#include <random>
 #include <chrono>
-#include <iomanip>
-#include <thread>
 
 namespace Benchmark {
-    void GenerateDummyFile(const std::filesystem::path &path, size_t sizeInMB) {
-        std::cout << "[*] Creating a test file (" << sizeInMB << " MB)..." << std::endl;
-        std::ofstream file(path, std::ios::binary);
-        if (!file) {
-            throw std::runtime_error("Error creating the file: " + path.string());
-        }
-
-        std::vector<uint8_t> block(1024 * 1024);
-        std::mt19937 gen(1337);
-        for (auto &byte: block) {
-            byte = static_cast<uint8_t>(gen() % 256);
-        }
-
-        for (size_t i = 0; i < sizeInMB; ++i) {
-            file.write(reinterpret_cast<const char *>(block.data()), block.size());
-        }
-    }
 
     void XorTransform(IMemoryMappedFile &mmf, const std::vector<uint8_t> &key) {
         uint8_t *ptr = mmf.Data();
@@ -40,36 +20,39 @@ namespace Benchmark {
         }
     }
 
-    void Run(size_t fileSizeMB) {
-        const std::filesystem::path testFile = "test_payload.bin";
-        const std::vector<uint8_t> key = {'A', 'B', 'A', 'C', 'A', 'B', 'A'};
-
-        GenerateDummyFile(testFile, fileSizeMB);
-
-        std::cout << "\n======================================================\n";
-        std::cout << " PERFORMANCE TESTING (File: " << fileSizeMB << " MB)\n";
-        std::cout << "======================================================\n";
-
-        // 2. Memory-Mapped File (сопоставление в памяти)
-        std::cout << "\n[2] Launch: Memory mapping (MMF Zero-Copy)...\n";
-        auto t3 = std::chrono::high_resolution_clock::now();
-        {
-            auto mmf = CreateMemoryMappedFile(testFile, true);
-            XorTransform(*mmf, key);
-            // mmf->Sync();
+    void Run(const std::filesystem::path &path, const std::string &keyStr) {
+        if (keyStr.empty()) {
+            throw std::invalid_argument("Key cannot be empty");
         }
-        auto t4 = std::chrono::high_resolution_clock::now();
-        std::chrono::duration<double, std::milli> mmfTime = t4 - t3;
 
-        double mmfSpeed = static_cast<double>(fileSizeMB) / (mmfTime.count() / 1000.0);
-        std::cout << "    Time: " << std::fixed << std::setprecision(2) << mmfTime.count()
-                << " ms (" << mmfSpeed << " MB/s)\n";
+        if (!std::filesystem::exists(path)) {
+            throw std::runtime_error("File not found: " + path.string());
+        }
 
-        // Итог
-        std::cout << "\n------------------------------------------------------\n";
-        std::cout << " MMF acceleration: " << std::setprecision(2) << (stdTime.count() / mmfTime.count()) << "x\n";
-        std::cout << "------------------------------------------------------\n";
+        const uintmax_t fileSize = std::filesystem::file_size(path);
+        if (fileSize == 0) {
+            std::cout << "[*] File is empty (0 bytes). Nothing to process.\n";
+            return;
+        }
 
-        std::filesystem::remove(testFile);
+        const std::vector<uint8_t> key(keyStr.begin(), keyStr.end());
+
+        std::cout << "[*] Processing file: " << path.string()
+                  << " (" << fileSize << " bytes)...\n";
+
+        const auto t1 = std::chrono::high_resolution_clock::now();
+        {
+            auto mmf = CreateMemoryMappedFile(path, true);
+            XorTransform(*mmf, key);
+            mmf->Sync();
+        }
+        const auto t2 = std::chrono::high_resolution_clock::now();
+
+        std::chrono::duration<double, std::milli> elapsed = t2 - t1;
+        double speedMBs = (static_cast<double>(fileSize) / (1024.0 * 1024.0)) / (elapsed.count() / 1000.0);
+
+        std::cout << "[+] Completed successfully!\n";
+        std::cout << "    Time:  " << std::fixed << std::setprecision(2) << elapsed.count() << " ms\n";
+        std::cout << "    Speed: " << std::fixed << std::setprecision(2) << speedMBs << " MB/s\n";
     }
 }

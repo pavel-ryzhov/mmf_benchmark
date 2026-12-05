@@ -1,5 +1,4 @@
 #include "Benchmark.h"
-#include "StandardIOProcessor.h"
 #include <iostream>
 #include <fstream>
 #include <random>
@@ -50,19 +49,6 @@ namespace Benchmark {
         std::cout << "\n======================================================\n";
         std::cout << " PERFORMANCE TESTING (File: " << fileSizeMB << " MB)\n";
         std::cout << "======================================================\n";
-
-        // 1. Стандартный ввод-вывод
-        std::cout << "\n[1] Launch: Standard input/output (Read + Seek + Write)...\n";
-        auto t1 = std::chrono::high_resolution_clock::now();
-        StandardIOProcessor::ProcessInPlace(testFile, key);
-        auto t2 = std::chrono::high_resolution_clock::now();
-        std::chrono::duration<double, std::milli> stdTime = t2 - t1;
-
-        double stdSpeed = static_cast<double>(fileSizeMB) / (stdTime.count() / 1000.0);
-        std::cout << "    Time: " << std::fixed << std::setprecision(2) << stdTime.count()
-                << " ms (" << stdSpeed << " MB/s)\n";
-
-        std::this_thread::sleep_for(std::chrono::seconds(1));
 
         // 2. Memory-Mapped File (сопоставление в памяти)
         std::cout << "\n[2] Launch: Memory mapping (MMF Zero-Copy)...\n";

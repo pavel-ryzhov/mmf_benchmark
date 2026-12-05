@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.31)
-project(mmf_benchmark LANGUAGES CXX)
+project(mmf LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -25,15 +25,13 @@ set(COMMON_SOURCES
 if (WIN32)
     set(PLATFORM_SOURCES
             src/platform/windows/WindowsMemoryMappedFile.cpp
-            src/platform/windows/WindowsStandardIO.cpp
     )
 elseif (UNIX)
     set(PLATFORM_SOURCES
             src/platform/linux/LinuxMemoryMappedFile.cpp
-            src/platform/linux/LinuxStandardIO.cpp
     )
 else ()
     message(FATAL_ERROR "Unsupported operating system!")
 endif ()
 
-add_executable(mmf_benchmark ${COMMON_SOURCES} ${PLATFORM_SOURCES})
+add_executable(mmf ${COMMON_SOURCES} ${PLATFORM_SOURCES})

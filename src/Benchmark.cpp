@@ -44,7 +44,7 @@ namespace Benchmark {
         {
             auto mmf = CreateMemoryMappedFile(path, true);
             XorTransform(*mmf, key);
-            mmf->Sync();
+            // mmf->Sync();
         }
         const auto t2 = std::chrono::high_resolution_clock::now();
 

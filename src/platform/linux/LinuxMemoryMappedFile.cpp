@@ -40,13 +40,13 @@ public:
     }
 
     uint8_t* Data() noexcept override { return static_cast<uint8_t*>(data_); }
-    const uint8_t* Data() const noexcept override { return static_cast<const uint8_t*>(data_); }
-    uint64_t Size() const noexcept override { return size_; }
+    [[nodiscard]] const uint8_t* Data() const noexcept override { return static_cast<const uint8_t*>(data_); }
+    [[nodiscard]] uint64_t Size() const noexcept override { return size_; }
 
     void Sync() override {
-        // if (data_ && data_ != MAP_FAILED) {
-        //     ::msync(data_, size_, MS_SYNC);
-        // }
+        if (data_ && data_ != MAP_FAILED) {
+            ::msync(data_, size_, MS_SYNC);
+        }
     }
 
 private:

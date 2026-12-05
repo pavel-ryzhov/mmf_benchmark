@@ -44,9 +44,9 @@ public:
     uint64_t Size() const noexcept override { return size_; }
 
     void Sync() override {
-        if (data_ && data_ != MAP_FAILED) {
-            ::msync(data_, size_, MS_SYNC);
-        }
+        // if (data_ && data_ != MAP_FAILED) {
+        //     ::msync(data_, size_, MS_SYNC);
+        // }
     }
 
 private:

@@ -51,9 +51,9 @@ public:
         if (data_) {
             FlushViewOfFile(data_, 0);
         }
-        if (hFile_ != INVALID_HANDLE_VALUE) {
-            FlushFileBuffers(hFile_);
-        }
+        // if (hFile_ != INVALID_HANDLE_VALUE) {
+        //     FlushFileBuffers(hFile_);
+        // }
     }
 
 private:

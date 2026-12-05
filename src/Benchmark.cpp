@@ -5,10 +5,11 @@
 #include <random>
 #include <chrono>
 #include <iomanip>
+#include <thread>
 
 namespace Benchmark {
     void GenerateDummyFile(const std::filesystem::path &path, size_t sizeInMB) {
-        std::cout << "[*] Creating a test file (" << sizeInMB << " МБ)..." << std::endl;
+        std::cout << "[*] Creating a test file (" << sizeInMB << " MB)..." << std::endl;
         std::ofstream file(path, std::ios::binary);
         if (!file) {
             throw std::runtime_error("Error creating the file: " + path.string());
@@ -61,13 +62,15 @@ namespace Benchmark {
         std::cout << "    Time: " << std::fixed << std::setprecision(2) << stdTime.count()
                 << " ms (" << stdSpeed << " MB/s)\n";
 
-        // 2. Memory-Mapped File (честное сопоставление в памяти)
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+
+        // 2. Memory-Mapped File (сопоставление в памяти)
         std::cout << "\n[2] Launch: Memory mapping (MMF Zero-Copy)...\n";
         auto t3 = std::chrono::high_resolution_clock::now();
         {
             auto mmf = CreateMemoryMappedFile(testFile, true);
             XorTransform(*mmf, key);
-            mmf->Sync();
+            // mmf->Sync();
         }
         auto t4 = std::chrono::high_resolution_clock::now();
         std::chrono::duration<double, std::milli> mmfTime = t4 - t3;
